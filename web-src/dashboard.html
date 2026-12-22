@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Dashboard | Secure E-Commerce</title>
+
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <script src="./js/dashboard.js" type="module"></script>
+</head>
+
+<body class="dashboard-page">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">SE</span>
+      <div>
+        <h1>Secure E-Commerce</h1>
+        <p>Adobe App Builder Capstone Project</p>
+      </div>
+    </div>
+
+    <button type="button" id="logoutBtn" class="btn btn-outline">
+      Logout
+    </button>
+  </header>
+
+  <main>
+
+    <p id="authMessage" class="message" role="status" aria-live="polite"></p>
+
+    <section id="dashboard-section" class="card welcome">
+
+      <div class="welcome-icon" aria-hidden="true">👋</div>
+
+      <div>
+        <h2 id="welcomeTitle">Welcome to Your Dashboard</h2>
+        <p id="welcomeText">You have successfully logged in.</p>
+      </div>
+
+    </section>
+
+    <section id="products-section" class="products">
+
+      <div class="products-header">
+        <h2>Products</h2>
+        <span id="productCount" class="products-count"></span>
+      </div>
+
+      <form id="productFilters" class="filters">
+        <input type="search" name="search" placeholder="Search by name" maxlength="100" aria-label="Search by name">
+        <input type="text" name="category" placeholder="Category" maxlength="100" aria-label="Category">
+
+        <select name="sort" aria-label="Sort products">
+          <option value="name_asc">Name: A to Z</option>
+          <option value="name_desc">Name: Z to A</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+
+        <button type="submit" class="btn">Apply</button>
+      </form>
+
+      <p id="productsMessage" class="message" role="alert" hidden></p>
+
+      <div id="productGrid" class="product-grid"></div>
+
+      <nav class="pagination" aria-label="Product pages">
+        <button type="button" id="prevPage" class="btn btn-outline" disabled>Previous</button>
+        <span id="pageInfo" class="page-info"></span>
+        <button type="button" id="nextPage" class="btn btn-outline" disabled>Next</button>
+      </nav>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>

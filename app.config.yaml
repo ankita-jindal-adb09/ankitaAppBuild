@@ -1,0 +1,107 @@
+application:
+  actions: actions
+  web: web-src
+  runtimeManifest:
+    packages:
+      ankitaAppBuild:
+        license: Apache-2.0
+        actions:
+          generic:
+            function: actions/generic/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+              final: true
+          signup:
+            function: actions/signup/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+            annotations:
+              # Public endpoint: visitors have no Adobe IMS token yet
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+          login:
+            function: actions/login/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+              JWT_SECRET: $JWT_SECRET
+            annotations:
+              # Public endpoint: visitors have no Adobe IMS token yet
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+          dashboard:
+            function: actions/dashboard/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+              JWT_SECRET: $JWT_SECRET
+            annotations:
+              # Protected by the customer JWT checked in the action itself
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+          user:
+            function: actions/user/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+              final: true  
+          product:
+            function: actions/product/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+              final: true   
+          ingest-products:
+            function: actions/ingest-products/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+              JWT_SECRET: $JWT_SECRET
+            annotations:
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true 
+          get-products:
+            function: actions/get-products/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+              JWT_SECRET: $JWT_SECRET
+            annotations:
+              # Protected by the customer JWT checked in the action itself
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+    database:
+      auto-provision: false
+      region: apac

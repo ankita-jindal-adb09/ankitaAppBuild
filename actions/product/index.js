@@ -18,6 +18,11 @@ const {
     productSchema
 } = require('../../schemas/product.schema');
 
+// Customer JWT check (same token the dashboard already sends)
+const {
+    authenticateRequest
+} = require('../utils/auth');
+
 async function main(params) {
 
     const logger = Core.Logger('products', {
@@ -52,6 +57,18 @@ async function main(params) {
             return response(400, {
                 error: 'Invalid operation',
                 allowedOperations
+            });
+        }
+
+        // Any signed-in user can read; only admins can change products
+        const user = await authenticateRequest(params);
+
+        if (
+            ['create', 'update', 'delete'].includes(operation) &&
+            user.role !== 'admin'
+        ) {
+            return response(403, {
+                error: 'Administrator access required'
             });
         }
 
@@ -96,9 +113,10 @@ async function main(params) {
                     ? params.brand.trim()
                     : (params.brand ?? ''),
                 stock: params.stock,
-                imageUrl: typeof params.imageUrl === 'string'
-                    ? params.imageUrl.trim()
-                    : (params.imageUrl ?? ''),
+                // Optional: left out entirely when blank (schema rejects '')
+                ...(typeof params.imageUrl === 'string' && params.imageUrl.trim()
+                    ? { imageUrl: params.imageUrl.trim() }
+                    : {}),
                 isActive: true,
                 createdAt: now,
                 updatedAt: now
@@ -345,6 +363,12 @@ async function main(params) {
         }
 
     } catch (error) {
+
+        if (error.statusCode === 401) {
+            return response(401, {
+                error: error.message
+            });
+        }
 
         logger.error(
             'Product operation failed: ' + error.message

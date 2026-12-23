@@ -73,10 +73,12 @@ application:
             inputs:
               LOG_LEVEL: debug
               RUNTIME_NAMESPACE: $AIO_runtime_namespace
+              JWT_SECRET: $JWT_SECRET
             annotations:
-              require-adobe-auth: true
+              # Protected by the customer JWT checked in the action itself
+              require-adobe-auth: false
               include-ims-credentials: true
-              final: true   
+              final: true
           ingest-products:
             function: actions/ingest-products/index.js
             web: 'yes'
@@ -99,6 +101,18 @@ application:
               JWT_SECRET: $JWT_SECRET
             annotations:
               # Protected by the customer JWT checked in the action itself
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+          get-product-details:
+            function: actions/get-product-details/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              RUNTIME_NAMESPACE: $AIO_runtime_namespace
+              JWT_SECRET: $JWT_SECRET
+            annotations:
               require-adobe-auth: false
               include-ims-credentials: true
               final: true

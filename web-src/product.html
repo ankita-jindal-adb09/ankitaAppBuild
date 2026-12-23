@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Product | Maison des Parfums</title>
+
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="stylesheet" href="./css/product.css">
+  <script src="./js/product.js" type="module"></script>
+</head>
+
+<body class="dashboard-page product-page">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">M✦P</span>
+      <div>
+        <h1>Maison des Parfums</h1>
+        <p>Adobe App Builder Capstone Project</p>
+      </div>
+    </div>
+
+    <button type="button" id="logoutBtn" class="btn btn-outline">
+      Logout
+    </button>
+  </header>
+
+  <main>
+
+    <a href="./dashboard.html" class="back-link">&larr; Back to products</a>
+
+    <p id="productMessage" class="message" role="alert" hidden></p>
+
+    <p id="productLoading" class="products-empty" role="status">Loading product details…</p>
+
+    <article id="productDetails" class="pdp" hidden>
+
+      <div id="productMedia" class="pdp-media"></div>
+
+      <div class="pdp-info">
+
+        <span id="productCategory" class="product-category"></span>
+        <h2 id="productName" class="pdp-name"></h2>
+        <p id="productBrand" class="pdp-brand"></p>
+
+        <div class="pdp-price-row">
+          <span id="productPrice" class="pdp-price"></span>
+          <span id="productStock" class="product-stock"></span>
+        </div>
+
+        <p id="productDescription" class="pdp-description"></p>
+
+        <dl class="pdp-specs">
+          <div>
+            <dt>Product ID</dt>
+            <dd id="specId"></dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd id="specCategory"></dd>
+          </div>
+          <div>
+            <dt>Added</dt>
+            <dd id="specAdded"></dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd id="specUpdated"></dd>
+          </div>
+        </dl>
+
+      </div>
+
+    </article>
+
+  </main>
+
+</body>
+
+</html>

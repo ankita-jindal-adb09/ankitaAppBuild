@@ -30,6 +30,11 @@ body {
   background-attachment: fixed;
 }
 
+body.auth-page {
+  background: linear-gradient(135deg, #fff9f2 0%, #f5e5e1 48%, #eee8f3 100%);
+  background-attachment: fixed;
+}
+
 /* ---------- Brand ---------- */
 
 .brand {
@@ -126,6 +131,35 @@ body {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+.password-input {
+  position: relative;
+}
+
+.password-input input {
+  padding-right: 64px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .btn {

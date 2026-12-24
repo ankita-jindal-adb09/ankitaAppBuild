@@ -59,14 +59,22 @@
 
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="12 to 72 characters" minlength="12"
-            maxlength="72" autocomplete="new-password" required>
+          <div class="password-input">
+            <input type="password" id="password" name="password" placeholder="12 to 72 characters" minlength="12"
+              maxlength="72" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="password"
+              aria-label="Show password">Show</button>
+          </div>
         </div>
 
         <div class="field">
           <label for="confirmPassword">Confirm Password</label>
-          <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password"
-            minlength="12" maxlength="72" autocomplete="new-password" required>
+          <div class="password-input">
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password"
+              minlength="12" maxlength="72" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmPassword"
+              aria-label="Show confirm password">Show</button>
+          </div>
         </div>
 
         <button type="submit" class="btn">Sign Up</button>

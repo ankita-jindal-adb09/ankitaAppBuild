@@ -1,8 +1,11 @@
 import actions from "../src/config.json";
 import { getToken, setToken, redirectWithMessage, showFlashMessage } from '../src/lib/auth.js';
 import { graphqlRequest } from '../src/lib/graphql.js';
+import { setupPasswordToggles } from './password-toggle.js';
 
 window.onload = () => {
+    setupPasswordToggles()
+
     // Already logged in: go straight to the dashboard
     if (getToken()) {
         window.location.replace('./dashboard.html')

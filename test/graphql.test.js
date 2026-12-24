@@ -38,16 +38,14 @@ beforeEach(() => {
 });
 
 describe('GraphQL storefront API', () => {
-  test('handles browser preflight and GraphQL POST requests', async () => {
-    const preflight = await action.main({ __ow_method: 'OPTIONS' });
+  test('handles GraphQL POST requests without duplicating gateway CORS headers', async () => {
     const response = await action.main({
       __ow_method: 'POST',
       __ow_body: { query: '{ __typename }' },
     });
 
-    expect(preflight.statusCode).toBe(204);
-    expect(preflight.headers['Access-Control-Allow-Headers']).toContain('Authorization');
     expect(response.statusCode).toBe(200);
+    expect(response.headers['Access-Control-Allow-Origin']).toBeUndefined();
     expect(response.body.data.__typename).toBe('Query');
   });
 

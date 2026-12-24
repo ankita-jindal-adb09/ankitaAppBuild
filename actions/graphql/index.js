@@ -8,18 +8,6 @@ async function main(params) {
   try {
     const method = String(params.__ow_method || '').toUpperCase();
 
-    if (method === 'OPTIONS') {
-      return {
-        statusCode: 204,
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-          'Access-Control-Max-Age': '86400',
-        },
-      };
-    }
-
     if (method && method !== 'POST') {
       return jsonResponse(405, { errors: [{ message: 'Only POST requests are allowed' }] });
     }

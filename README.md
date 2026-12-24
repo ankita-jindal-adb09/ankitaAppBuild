@@ -31,6 +31,8 @@ For more information on the difference between `aio app run` and `aio app dev`, 
 
 The storefront uses the `ankitaAppBuild/graphql` Adobe I/O Runtime action for all API operations. It accepts GraphQL POST requests with `query` and optional `variables` JSON fields.
 
+The action is exposed as an App Builder web action (`web: 'yes'`), so Adobe I/O Runtime handles browser CORS and preflight requests. The action deliberately does not add `Access-Control-Allow-*` response headers; adding them would duplicate the gateway headers and can cause browsers to reject the response.
+
 - Public mutations: `signup` and `login`
 - Authenticated queries: `me`, `products` (PLP), and `product` (PDP)
 - Admin-only mutations: `createProduct`, `updateProduct`, and `deleteProduct`

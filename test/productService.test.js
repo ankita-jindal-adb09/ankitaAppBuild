@@ -117,3 +117,14 @@ test('filters inactive products from PLP and PDP results', async () => {
   expect(repository.getProducts.mock.calls[0][1].filter).toEqual({ isActive: { $ne: false } });
   expect(result).toBeNull();
 });
+
+test('matches category filters without case sensitivity and treats input literally', async () => {
+  repository.getProducts.mockResolvedValue({ products: [], total: 0 });
+
+  await service.listProducts(params, { category: '  Per.fumes  ' });
+
+  expect(repository.getProducts.mock.calls[0][1].filter.category).toEqual({
+    $regex: '^Per\\.fumes$',
+    $options: 'i',
+  });
+});

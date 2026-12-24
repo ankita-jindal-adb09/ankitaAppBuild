@@ -129,7 +129,11 @@ async function listProducts(params, query = {}) {
   }
 
   if (category) {
-    filter.category = category;
+    const escaped = category.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.category = {
+      $regex: `^${escaped}$`,
+      $options: 'i',
+    };
   }
 
   const result = await getProducts(params, {

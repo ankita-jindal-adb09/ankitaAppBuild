@@ -1,5 +1,6 @@
 import actions from '../src/config.json'
 import { getToken, clearToken, redirectWithMessage } from '../src/lib/auth.js'
+import { graphqlRequest } from '../src/lib/graphql.js'
 
 const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -10,31 +11,17 @@ function logout(message) {
 }
 
 async function fetchProduct(token, id) {
-    const url = new URL(actions['ankitaAppBuild/get-product-details'])
-    url.searchParams.set('id', id)
-
-    const response = await fetch(url, {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${token}` }
-    })
-
-    let data = {}
-    try {
-        data = await response.json()
-    } catch (e) {
-        // response body is not JSON
-    }
-
-    // Token rejected (invalid, expired, or user no longer active)
-    if (response.status === 401) {
-        logout('Your session has expired. Please log in again.')
-        return null
-    }
-
-    if (!response.ok) {
-        throw new Error(data.message || `Failed to load product (status ${response.status})`)
-    }
-
+    const data = await graphqlRequest(
+        actions['ankitaAppBuild/graphql'],
+        `query Product($id: ID!) {
+            product(id: $id) {
+                productId name brand description category price stock
+                imageUrl createdAt updatedAt
+            }
+        }`,
+        { id },
+        token
+    )
     return data.product
 }
 
@@ -104,6 +91,10 @@ async function loadProduct(token) {
         }
 
     } catch (error) {
+        if (error.code === 'UNAUTHENTICATED') {
+            logout('Your session has expired. Please log in again.')
+            return
+        }
         showError(error.message)
     } finally {
         document.getElementById('productLoading').hidden = true

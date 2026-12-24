@@ -2,12 +2,6 @@ const {
   withProductsCollection,
 } = require('../utils/database');
 
-async function insertProducts(params, products) {
-  return withProductsCollection(params, async (collection) => {
-    return collection.insertMany(products);
-  });
-}
-
 async function getProducts(params, options) {
   return withProductsCollection(params, async (collection) => {
     const {
@@ -36,12 +30,42 @@ async function getProducts(params, options) {
 
 async function getProductById(params, id) {
   return withProductsCollection(params, async (collection) => {
-    return collection.findOne({ productId: id });
+    return collection.find({ productId: id }).limit(1).next();
+  });
+}
+
+async function getSequentialProductIds(params) {
+  return withProductsCollection(params, async (collection) =>
+    collection
+      .find({ productId: { $regex: '^PERF[0-9]+$' } })
+      .project({ productId: 1 })
+      .toArray()
+  );
+}
+
+async function createProduct(params, product) {
+  return withProductsCollection(params, async (collection) => {
+    return collection.insertOne(product);
+  });
+}
+
+async function updateProduct(params, productId, changes) {
+  return withProductsCollection(params, async (collection) => {
+    return collection.updateOne({ productId }, { $set: changes });
+  });
+}
+
+async function deleteProduct(params, productId) {
+  return withProductsCollection(params, async (collection) => {
+    return collection.deleteOne({ productId });
   });
 }
 
 module.exports = {
-  insertProducts,
   getProducts,
   getProductById,
+  getSequentialProductIds,
+  createProduct,
+  updateProduct,
+  deleteProduct,
 };

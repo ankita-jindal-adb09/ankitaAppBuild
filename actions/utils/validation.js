@@ -1,51 +1,27 @@
 function validateSignup(data) {
   const errors = [];
-
-  const name = data.name;
-  const email = data.email;
-  const password = data.password;
-
-  if (
-    typeof name !== 'string' ||
-    name.trim().length < 2 ||
-    name.trim().length > 100
-  ) {
-    errors.push('Name must contain 2 to 100 characters');
+  if (typeof data.username !== 'string' || !/^[A-Za-z0-9_.-]{3,30}$/.test(data.username.trim())) {
+    errors.push('Username must be 3-30 characters: letters, numbers, ., _ or -');
   }
-
-  if (
-    typeof email !== 'string' ||
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
+  for (const field of ['firstName', 'lastName']) {
+    if (typeof data[field] !== 'string' || !data[field].trim() || data[field].trim().length > 100) {
+      errors.push(`${field} must contain 1 to 100 characters`);
+    }
+  }
+  if (typeof data.email !== 'string' || data.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
     errors.push('A valid email address is required');
   }
-
-  if (
-    typeof password !== 'string' ||
-    password.length < 12 ||
-    password.length > 72
-  ) {
+  if (typeof data.password !== 'string' || Buffer.byteLength(data.password, 'utf8') < 12 || Buffer.byteLength(data.password, 'utf8') > 72) {
     errors.push('Password must contain 12 to 72 characters');
   }
-
   return errors;
 }
 
 function validateLogin(data) {
-  if (
-    typeof data.email !== 'string' ||
-    typeof data.password !== 'string' ||
-    !data.email.trim() ||
-    !data.password
-  ) {
+  if (typeof data.email !== 'string' || typeof data.password !== 'string' || !data.email.trim() || !data.password) {
     return ['Email and password are required'];
   }
-
   return [];
 }
 
-module.exports = {
-  validateSignup,
-  validateLogin,
-};
+module.exports = { validateSignup, validateLogin };

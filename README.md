@@ -27,6 +27,19 @@ For more information on the difference between `aio app run` and `aio app dev`, 
 
 ## Config
 
+### GraphQL API and authentication
+
+The storefront uses the `ankitaAppBuild/graphql` Adobe I/O Runtime action for all API operations. It accepts GraphQL POST requests with `query` and optional `variables` JSON fields.
+
+- Public mutations: `signup` and `login`
+- Authenticated queries: `me`, `products` (PLP), and `product` (PDP)
+- Admin-only mutations: `createProduct`, `updateProduct`, and `deleteProduct`
+- New products receive a server-generated sequential `PERF###` product ID based on existing IDs; editing keeps that ID unchanged.
+
+Login returns an HS256 JWT. The browser sends it as `Authorization: Bearer <token>` for protected dashboard, PLP, and PDP requests. The GraphQL resolvers verify the signature, issuer, audience, and expiry and load the account before returning protected data. Product mutations also verify the account's `admin` role on the server.
+
+Set `JWT_SECRET` to a random secret of at least 32 characters. Set `ADMIN_EMAILS` to a comma-separated allowlist of administrator email addresses; those addresses receive the admin role at signup and are granted the role for existing accounts at authentication time. Do not send either value to the browser.
+
 ### `.env`
 
 You can generate this file using the command `aio app use`. 
@@ -37,6 +50,8 @@ You can generate this file using the command `aio app use`.
 ## please provide your Adobe I/O Runtime credentials
 # AIO_RUNTIME_AUTH=
 # AIO_RUNTIME_NAMESPACE=
+# JWT_SECRET=
+# ADMIN_EMAILS=
 ```
 
 ### `app.config.yaml`

@@ -1,4 +1,3 @@
-import axios from 'axios'
 import actions from '../src/config.json'
 import {
     getToken,
@@ -6,10 +5,11 @@ import {
     redirectWithMessage,
     showFlashMessage
 } from '../src/lib/auth.js'
+import { graphqlRequest } from '../src/lib/graphql.js'
 
 const PRODUCTS_PER_PAGE = 6
 
-const PRODUCTS_ACTION = actions['ankitaAppBuild/product']
+const GRAPHQL_ACTION = actions['ankitaAppBuild/graphql']
 
 const priceFormat = new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -23,115 +23,77 @@ function logout(message) {
     redirectWithMessage('./login.html', message)
 }
 
+function handleAuthenticationError(error) {
+    if (error.code !== 'UNAUTHENTICATED') return false
+    logout('Your session has expired. Please log in again.')
+    return true
+}
+
 async function loadDashboard(token) {
-    const response = await fetch(actions['ankitaAppBuild/dashboard'], {
-        method: 'GET',
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
-    })
-
-    let data = {}
-
-    try {
-        data = await response.json()
-    } catch (error) {
-        // Response is not JSON
-    }
-
-    if (response.status === 401) {
-        logout('Your session has expired. Please log in again.')
-        return null
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            data.error ||
-            `Failed to load dashboard (${response.status})`
-        )
-    }
-
-    return data.user
+    return graphqlRequest(
+        GRAPHQL_ACTION,
+        `query Me { me { firstName lastName email role } }`,
+        {},
+        token
+    ).then((data) => data.me)
 }
 
 // ---------- Products API ----------
 
 async function fetchProducts(token, query) {
-    try {
-        const response = await axios.get(
-            actions['ankitaAppBuild/get-products'],
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                },
-                params: query
+    return graphqlRequest(
+        GRAPHQL_ACTION,
+        `query Products($search: String, $category: String, $sort: String, $page: Int, $limit: Int) {
+            products(search: $search, category: $category, sort: $sort, page: $page, limit: $limit) {
+                items { productId name brand description category price stock imageUrl }
+                pagination { page limit total totalPages }
             }
-        )
-
-        return response.data
-
-    } catch (error) {
-        handleApiError(error, 'Failed to load products')
-    }
+        }`,
+        query,
+        token
+    ).then((data) => ({
+        products: data.products.items,
+        pagination: data.products.pagination
+    }))
 }
 
 // ---------- Admin Product API ----------
 
 async function productOperation(token, payload) {
-    if (!PRODUCTS_ACTION) {
-        throw new Error(
-            'Products action URL is missing from config.json'
-        )
+    const operation = payload.operation
+    const input = { ...payload }
+    delete input.operation
+    if (operation === 'create') {
+        return graphqlRequest(
+            GRAPHQL_ACTION,
+            `mutation Create($input: ProductInput!) {
+                createProduct(input: $input) { success message productId }
+            }`,
+            { input },
+            token
+        ).then((data) => data.createProduct)
     }
-
-    try {
-        const response = await axios.post(
-            PRODUCTS_ACTION,
-            payload,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                }
-            }
-        )
-
-        return response.data
-
-    } catch (error) {
-        handleApiError(error, 'Product operation failed')
+    if (operation === 'update') {
+        return graphqlRequest(
+            GRAPHQL_ACTION,
+            `mutation Update($input: ProductUpdateInput!) {
+                updateProduct(input: $input) { success message }
+            }`,
+            { input },
+            token
+        ).then((data) => data.updateProduct)
     }
-}
-
-function handleApiError(error, fallback) {
-    const status = error.response?.status
-
-    if (status === 401) {
-        logout('Your session has expired. Please log in again.')
-        throw new Error('Session expired')
+    if (operation === 'delete') {
+        return graphqlRequest(
+            GRAPHQL_ACTION,
+            `mutation Delete($productId: String!) {
+                deleteProduct(productId: $productId) { success message }
+            }`,
+            { productId: payload.productId },
+            token
+        ).then((data) => data.deleteProduct)
     }
-
-    if (status === 403) {
-        throw new Error(
-            'Access denied. Administrator permission is required.'
-        )
-    }
-
-    const data = error.response?.data
-
-    // Validation errors come back as a list; show them with the message
-    const details = Array.isArray(data?.errors)
-        ? `: ${data.errors.join(', ')}`
-        : ''
-
-    throw new Error(
-        (
-            data?.message ||
-            data?.error ||
-            error.message ||
-            fallback
-        ) + details
-    )
+    throw new Error('Unsupported product operation')
 }
 
 // ---------- DOM Helper ----------
@@ -288,14 +250,14 @@ function createProductCard(product, isAdmin, handlers) {
 
 // Fields shared by the add and edit forms
 const PRODUCT_FIELDS = [
-    { name: 'productId', label: 'Product ID', type: 'text', required: true, maxLength: 40 },
-    { name: 'name', label: 'Name', type: 'text', required: true, maxLength: 150 },
+    { name: 'productId', label: 'Product ID', type: 'text', required: true, minLength: 3, maxLength: 40 },
+    { name: 'name', label: 'Name', type: 'text', required: true, minLength: 2, maxLength: 150 },
     { name: 'brand', label: 'Brand', type: 'text', maxLength: 100 },
-    { name: 'category', label: 'Category', type: 'text', required: true, maxLength: 100 },
+    { name: 'category', label: 'Category', type: 'text', required: true, minLength: 2, maxLength: 100 },
     { name: 'price', label: 'Price (INR)', type: 'number', required: true, min: 0, step: '0.01' },
     { name: 'stock', label: 'Stock', type: 'number', required: true, min: 0, step: '1' },
     { name: 'imageUrl', label: 'Image URL', type: 'text', wide: true, maxLength: 2048 },
-    { name: 'description', label: 'Description', type: 'textarea', required: true, wide: true, maxLength: 5000 }
+    { name: 'description', label: 'Description', type: 'textarea', required: true, minLength: 10, wide: true, maxLength: 5000 }
 ]
 
 // ---------- Product Listing ----------
@@ -311,6 +273,7 @@ function initProducts(token, isAdmin) {
     const pageInfo = document.getElementById('pageInfo')
 
     let page = 1
+    let activeProductOverlay = null
 
     function showMessage(text, isError = false) {
         message.textContent = text
@@ -341,6 +304,7 @@ function initProducts(token, isAdmin) {
             showMessage('Product deleted successfully.')
 
         } catch (error) {
+            if (handleAuthenticationError(error)) return
             showMessage(error.message, true)
         }
     }
@@ -354,10 +318,18 @@ function initProducts(token, isAdmin) {
     }
 
     function showEditForm(product) {
+        if (activeProductOverlay) {
+            activeProductOverlay.remove()
+        }
+
         const overlay = createElement(
             'div',
             'product-edit-overlay'
         )
+        overlay.setAttribute('role', 'dialog')
+        overlay.setAttribute('aria-modal', 'true')
+        overlay.setAttribute('aria-label', product ? `Edit ${product.name}` : 'Add product')
+        activeProductOverlay = overlay
 
         const form = createElement(
             'form',
@@ -377,9 +349,15 @@ function initProducts(token, isAdmin) {
             )
         )
 
+        if (isNew) {
+            form.appendChild(createElement('p', 'product-id-note', 'A product ID will be generated automatically.'))
+        }
+
         const fieldGrid = createElement('div', 'product-form-grid')
 
         for (const field of PRODUCT_FIELDS) {
+            if (isNew && field.name === 'productId') continue
+
             const label = createElement(
                 'label',
                 field.wide ? 'form-field form-field-wide' : 'form-field'
@@ -406,6 +384,10 @@ function initProducts(token, isAdmin) {
                 input.maxLength = field.maxLength
             }
 
+            if (field.minLength) {
+                input.minLength = field.minLength
+            }
+
             if (field.min !== undefined) {
                 input.min = field.min
             }
@@ -424,7 +406,7 @@ function initProducts(token, isAdmin) {
 
         const cancelButton = createElement('button', 'btn btn-outline', 'Cancel')
         cancelButton.type = 'button'
-        cancelButton.addEventListener('click', () => overlay.remove())
+        cancelButton.addEventListener('click', closeModal)
 
         const submitButton = createElement(
             'button',
@@ -432,20 +414,37 @@ function initProducts(token, isAdmin) {
             isNew ? 'Create product' : 'Save changes'
         )
         submitButton.type = 'submit'
+        let handleEscape = null
 
         const footer = createElement('div', 'product-form-actions')
         footer.append(cancelButton, submitButton)
 
         form.append(fieldGrid, formMessage, footer)
 
+        function closeModal() {
+            overlay.remove()
+            if (activeProductOverlay === overlay) {
+                activeProductOverlay = null
+            }
+            if (handleEscape) {
+                document.removeEventListener('keydown', handleEscape)
+                handleEscape = null
+            }
+        }
+
         form.addEventListener('submit', async (event) => {
             event.preventDefault()
+            if (submitButton.disabled) return
 
-            const payload = {
-                operation: isNew ? 'create' : 'update'
+            const payload = { operation: isNew ? 'create' : 'update' }
+
+            if (!isNew) {
+                payload.productId = product.productId
             }
 
             for (const field of PRODUCT_FIELDS) {
+                if (isNew && field.name === 'productId') continue
+
                 const value = inputs[field.name].value.trim()
 
                 // Blank image URL is left out (the schema rejects '')
@@ -458,40 +457,43 @@ function initProducts(token, isAdmin) {
                     : value
             }
 
-            payload.productId = payload.productId.toUpperCase()
+            if (!isNew) {
+                payload.productId = payload.productId.toUpperCase()
+            }
 
             submitButton.disabled = true
             formMessage.hidden = true
 
             try {
-                await productOperation(token, payload)
+                const result = await productOperation(token, payload)
 
-                overlay.remove()
+                closeModal()
                 await loadProducts()
 
                 showMessage(
                     isNew
-                        ? 'Product created successfully.'
+                        ? `Product created successfully. ID: ${result.productId}`
                         : 'Product updated successfully.'
                 )
             } catch (error) {
+                if (handleAuthenticationError(error)) return
                 formMessage.textContent = error.message
                 formMessage.hidden = false
                 submitButton.disabled = false
             }
         })
 
-        // Click outside the form to close it
-        overlay.addEventListener('click', (event) => {
-            if (event.target === overlay) {
-                overlay.remove()
+        handleEscape = function (event) {
+            if (event.key === 'Escape' && document.body.contains(overlay)) {
+                closeModal()
             }
-        })
+        }
+        document.addEventListener('keydown', handleEscape)
 
         overlay.appendChild(form)
         document.body.appendChild(overlay)
 
-        inputs[isNew ? 'productId' : 'name'].focus()
+        inputs.name.focus()
     }
 
     async function loadProducts() {
@@ -539,6 +541,7 @@ function initProducts(token, isAdmin) {
             nextButton.disabled = pagination.page >= pagination.totalPages
         } catch (error) {
             grid.replaceChildren()
+            if (handleAuthenticationError(error)) return
             showMessage(error.message, true)
         } finally {
             grid.removeAttribute('aria-busy')
@@ -603,9 +606,7 @@ if (!token) {
             initProducts(token, user.role === 'admin')
         } catch (error) {
             authMessage.textContent = error.message
-
-            // Role unknown: show the products read-only
-            initProducts(token, false)
+            if (handleAuthenticationError(error)) return
         }
     }
 }

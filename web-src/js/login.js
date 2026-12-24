@@ -1,5 +1,6 @@
 import actions from "../src/config.json";
 import { getToken, setToken, redirectWithMessage, showFlashMessage } from '../src/lib/auth.js';
+import { graphqlRequest } from '../src/lib/graphql.js';
 
 window.onload = () => {
     // Already logged in: go straight to the dashboard
@@ -19,25 +20,19 @@ window.onload = () => {
         const password = document.getElementById('loginPassword').value
 
         try {
-            const response = await fetch(actions['ankitaAppBuild/login'], {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ email, password })
-            })
+            const data = await graphqlRequest(
+                actions['ankitaAppBuild/graphql'],
+                `mutation Login($input: LoginInput!) {
+                    login(input: $input) { token }
+                }`,
+                { input: { email, password } }
+            )
 
-            const data = await response.json()
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Login failed')
-            }
-
-            if (!data.token) {
+            if (!data.login?.token) {
                 throw new Error('Login response did not contain a token')
             }
 
-            setToken(data.token)
+            setToken(data.login.token)
 
             document.getElementById('loginForm').reset()
 

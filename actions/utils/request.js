@@ -10,21 +10,21 @@ function getRequestBody(params) {
   }
 
   if (typeof body === 'string') {
-    try {
-      const parsed = JSON.parse(body);
-
-      if (
-        parsed === null ||
-        typeof parsed !== 'object' ||
-        Array.isArray(parsed)
-      ) {
-        throw new Error('Invalid JSON object');
+    const candidates = [
+      body,
+      Buffer.from(body, 'base64').toString('utf8'),
+    ];
+    for (const candidate of candidates) {
+      try {
+        const parsed = JSON.parse(candidate);
+        if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch {
+        continue;
       }
-
-      return parsed;
-    } catch {
-      throw new Error('Invalid JSON request body');
     }
+    throw new Error('Invalid JSON request body');
   }
 
   throw new Error('Unsupported request body');

@@ -1,22 +1,17 @@
 const jwt = require('jsonwebtoken');
 
 function getSecret(params) {
-  if (
-    typeof params.JWT_SECRET !== 'string' ||
-    params.JWT_SECRET.length < 32
-  ) {
+  if (typeof params.JWT_SECRET !== 'string' || params.JWT_SECRET.length < 32) {
     throw new Error('JWT configuration is invalid');
   }
-
   return params.JWT_SECRET;
 }
 
 function generateToken(params, user) {
+  const userId = user.id || user._id?.toString();
+  if (!userId) throw new Error('A valid user ID is required');
   return jwt.sign(
-    {
-      sub: user.id,
-      email: user.email,
-    },
+    { sub: userId, email: user.email },
     getSecret(params),
     {
       algorithm: 'HS256',
@@ -35,7 +30,4 @@ function verifyToken(params, token) {
   });
 }
 
-module.exports = {
-  generateToken,
-  verifyToken,
-};
+module.exports = { generateToken, verifyToken };

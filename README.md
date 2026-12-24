@@ -2,6 +2,9 @@
 
 Welcome to my Adobe I/O Application!
 
+Live URL: 
+https://266146-ankitaappbuild-stage.adobeio-static.net/login.html
+
 ## Setup
 
 - Populate the `.env` file in the project root and fill it as shown [below](#env)
